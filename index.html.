@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Checker Demo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:#100d1c;color:white;font-family:Arial;padding:18px}
+main{max-width:440px;margin:25px auto;background:#1c1730;padding:22px;border-radius:18px}
+h1{color:#bd91ff}
+input,select{width:100%;padding:15px;margin:10px 0;background:#29213e;color:white;border:1px solid #6842a5;border-radius:10px;font-size:16px}
+button{width:100%;padding:15px;margin:8px 0;background:#914cff;color:white;border:0;border-radius:10px;font-size:16px}
+#resultado{margin-top:18px;padding:12px;background:#29213e;border-radius:10px}
+li{padding:7px;color:#d8c8ee}
+</style>
+</head>
+<body>
+<main>
+<h1>Payment Checker</h1>
+<p>Laboratorio de pagos ficticios</p>
+
+<label>Número de prueba (no real)</label>
+<input id="numero" type="text" inputmode="numeric"
+placeholder="Introduce un número ficticio">
+
+<label>Resultado de simulación</label>
+<select id="estado">
+<option value="approved">Pago aprobado (demo)</option>
+<option value="declined">Pago rechazado (demo)</option>
+<option value="auth">Autenticación adicional (demo)</option>
+</select>
+
+<button onclick="validar()">Validar formato</button>
+<button onclick="simular()">Simular pago</button>
+
+<div id="resultado">Esperando una prueba...</div>
+<h3>Historial</h3>
+<ul id="historial"></ul>
+</main>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function marca(n){
+ if(/^4/.test(n))return "Visa";
+ if(/^(5[1-5]|2(2[2-9]|[3-6][0-9]|7[01]|720))/.test(n))return "Mastercard";
+ return "Marca no identificada";
+}
+
+function luhn(n){
+ let suma=0, doble=false;
+ for(let i=n.length-1;i>=0;i--){
+  let d=Number(n[i]);
+  if(doble){d*=2;if(d>9)d-=9;}
+  suma+=d;doble=!doble;
+ }
+ return suma%10===0;
+}
+
+function obtener(){
+ return document.getElementById("numero").value.replace(/\D/g,"");
+}
+
+function mostrar(m){
+ document.getElementById("resultado").textContent=m;
+ const li=document.createElement("li");
+ li.textContent=new Date().toLocaleTimeString()+" — "+m;
+ document.getElementById("historial").prepend(li);
+}
+
+function validar(){
+ const n=obtener();
+ if(!/^\d{12,19}$/.test(n)){
+  mostrar("Formato incorrecto: usa entre 12 y 19 dígitos ficticios.");
+  return;
+ }
+ mostrar("Marca: "+marca(n)+" | Luhn: "+(luhn(n)?"Válido":"No válido")+". Solo comprobación matemática, no verifica una tarjeta real.");
+}
+
+function simular(){
+ const n=obtener();
+ if(!/^\d{12,19}$/.test(n)||!luhn(n)){
+  mostrar("Primero introduce un número ficticio con formato y Luhn válidos.");
+  return;
+ }
+ const e=document.getElementById("estado").value;
+ const textos={
+  approved:"APROBADO — simulación ficticia. No se realizó ningún cobro.",
+  declined:"RECHAZADO — simulación ficticia. No se realizó ningún cobro.",
+  auth:"AUTENTICACIÓN — simulación ficticia. No se realizó ningún cobro."
+ };
+ mostrar(textos[e]);
+}
+</script>
+</body>
+</html>
